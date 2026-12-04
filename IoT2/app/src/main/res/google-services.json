@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "56754281503",
+    "project_id": "iot2-2e407",
+    "storage_bucket": "iot2-2e407.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:56754281503:android:f0149b30e056e7be3b092a",
+        "android_client_info": {
+          "package_name": "com.example.iot2"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBAWT1-F_YQzreDeMX3UEpzPTzDslgoS9M"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

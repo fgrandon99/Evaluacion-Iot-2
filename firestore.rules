@@ -1,0 +1,59 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidDeviceState(data) {
+      return data.keys().hasAll([
+          'deviceId', 'deviceName', 'isLightOn', 'mode',
+          'pirSensorState', 'motionDetected', 'lastChangeSource', 'lastUpdatedMillis'
+        ])
+        && data.deviceId is string
+        && data.deviceName is string
+        && data.isLightOn is bool
+        && data.mode in ['AUTO', 'MANUAL']
+        && data.pirSensorState in ['ACTIVE', 'STANDBY', 'INACTIVE']
+        && data.motionDetected is bool
+        && data.lastChangeSource in ['MANUAL', 'PIR_SENSOR', 'SYSTEM']
+        && data.lastUpdatedMillis is int;
+    }
+
+    function isValidHistoryEntry(data) {
+      return data.keys().hasAll([
+          'entryId', 'deviceId', 'isLightOn', 'action',
+          'source', 'timestampMillis'
+        ])
+        && data.entryId is int
+        && data.deviceId is string
+        && data.isLightOn is bool
+        && data.action in ['ON', 'OFF']
+        && data.source in ['MANUAL', 'PIR_SENSOR', 'SYSTEM']
+        && data.timestampMillis is int;
+    }
+
+    // Estado actual del ESP32 ("LuzInteligente") y sensor PIR
+    match /devices/{deviceId} {
+      allow read: if isSignedIn();
+      allow create, update: if isSignedIn()
+        && deviceId == 'esp32_luz_1'
+        && isValidDeviceState(request.resource.data);
+      allow delete: if false;
+    }
+
+    // Historial de encendidos y apagados (manual, sensor PIR o sistema)
+    match /history/{entryId} {
+      allow read: if isSignedIn();
+      allow create, update: if isSignedIn()
+        && isValidHistoryEntry(request.resource.data);
+      allow delete: if isSignedIn();
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
